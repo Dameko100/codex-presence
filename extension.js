@@ -74,11 +74,11 @@ const num = n => n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
 function slides(s, st, project) {
   const model = prettyModel(s.model);
   const where = cfg().get('showProject') && project ? ` in ${project}` : '';
-  const sessTok = fmtTokens(s.tokens && s.tokens.total_tokens);
+  const sessTok = s.tokens && s.tokens.total_tokens ? fmtTokens(s.tokens.total_tokens) + ' tok' : null;
   const prompts = life && life.bySession[s.file] ? life.bySession[s.file].prompts : null;
   const L = s.limits || {};
   const out = [];
-  if (st === 'working') out.push([`${s.activity || 'Working'}${where}`, [s.detail || model, prompts != null ? `${prompts} prompts` : null, sessTok].filter(Boolean).join(' · ')]);
+  if (st === 'working') out.push([`${s.activity || 'Working'}${where}`, [s.detail || model, prompts ? `${prompts} prompt${prompts === 1 ? '' : 's'}` : null, sessTok].filter(Boolean).join(' · ')]);
   else out.push([`Idle${where}`, `${model} · ${life ? hours(life.todayMs) : '?'} today`]);
   if (L.primary) out.push([`${windowName(L.primary.window_minutes)} limit · ${Math.round(L.primary.used_percent)}% used`,
     L.secondary ? `Weekly ${Math.round(L.secondary.used_percent)}% · resets in ${fmtIn(L.secondary.resets_at)}` : `Resets in ${fmtIn(L.primary.resets_at)}`]);

@@ -29,6 +29,15 @@ s = parse(lines.concat(j({ type: 'event_msg', payload: { type: 'task_complete' }
 assert.strictEqual(s.working, false);
 assert.strictEqual(fmtTokens(91409063), '91.4M');
 assert.strictEqual(fmtIn(Date.now() / 1000 + 3 * 3600 + 60), '3h 1m');
+{ // brand-new session: no turn_context yet -> model comes from config.toml
+  const fs = require('fs'), p = require('path'), dir = fs.mkdtempSync(p.join(require('os').tmpdir(), 'cxp-'));
+  fs.mkdirSync(p.join(dir, 'sessions'));
+  fs.writeFileSync(p.join(dir, 'config.toml'), 'model = "gpt-9-test"\nmodel_reasoning_effort = "high"\n');
+  fs.writeFileSync(p.join(dir, 'sessions', 'rollout-2026-01-01T00-00-00-x.jsonl'), [lines[0], lines[2]].join('\n') + '\n');
+  const fresh = snapshot(dir);
+  assert.deepStrictEqual([fresh.model, fresh.effort, fresh.working, fresh.tokens], ['gpt-9-test', 'high', true, undefined]);
+  fs.rmSync(dir, { recursive: true });
+}
 console.log('parser ok');
 
 const real = snapshot();

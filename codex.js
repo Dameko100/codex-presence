@@ -80,6 +80,15 @@ function threadName(dir, id) {
 }
 
 const cache = new Map(); // file -> { mtime, state }
+let lastModel = null; // { model, effort } from the newest session that had one
+
+function configModel(dir) {
+  try {
+    const t = fs.readFileSync(path.join(dir, 'config.toml'), 'utf8');
+    const m = t.match(/^model\s*=\s*"([^"]+)"/m), e = t.match(/^model_reasoning_effort\s*=\s*"([^"]+)"/m);
+    return m ? { model: m[1], effort: e && e[1] } : null;
+  } catch { return null; }
+}
 function stateOf(file, mtime) {
   const c = cache.get(file);
   if (c && c.mtime === mtime) return c.state;
@@ -106,6 +115,9 @@ function snapshot(customHome) {
   if (!files.length) return null;
   const s = { ...stateOf(files[0].file, files[0].mtime), file: files[0].file, mtime: files[0].mtime };
   s.thread = threadName(dir, s.sessionId);
+  // brand-new session: model is written a moment after the turn starts
+  if (s.model) lastModel = { model: s.model, effort: s.effort };
+  else { const m = lastModel || configModel(dir); if (m) { s.model = m.model; s.effort = s.effort || m.effort; } }
   // ponytail: "today" = sum of cumulative totals of sessions touched today; a session begun yesterday counts whole
   const midnight = new Date().setHours(0, 0, 0, 0);
   s.todayTokens = 0; s.todaySessions = 0;
