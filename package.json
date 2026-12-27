@@ -1,0 +1,33 @@
+{
+  "name": "codex-presence",
+  "displayName": "Codex Presence",
+  "description": "Shows what Codex is doing, model, tokens and plan limits in the status bar and on Discord.",
+  "version": "0.2.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "codexPresence.menu", "title": "Codex Presence: Menu" },
+      { "command": "codexPresence.toggleDiscord", "title": "Codex Presence: Pause / Resume Discord" },
+      { "command": "codexPresence.refresh", "title": "Codex Presence: Refresh" }
+    ],
+    "configuration": {
+      "title": "Codex Presence",
+      "properties": {
+        "codexPresence.discordClientId": { "type": "string", "default": "1586860538082893836", "description": "Application ID of your Discord app (discord.com/developers/applications). Empty = status bar only." },
+        "codexPresence.imageBaseUrl": { "type": "string", "default": "https://raw.githubusercontent.com/Dameko100/codex-presence/main/media/", "description": "Public folder URL holding idle.gif, thinking.gif and working.gif. Empty = no picture." },
+        "codexPresence.slideSeconds": { "type": "number", "default": 8, "description": "Seconds each Discord slide stays before rotating (min 5, Discord rate limit)." },
+        "codexPresence.showProject": { "type": "boolean", "default": true, "description": "Show the project folder name on Discord." },
+        "codexPresence.showTokens": { "type": "boolean", "default": true, "description": "Add the session token count to the status bar label." },
+        "codexPresence.hideWhenStale": { "type": "boolean", "default": false, "description": "Hide the status bar item when Codex is not running." },
+        "codexPresence.awayMinutes": { "type": "number", "default": 0, "description": "Minutes without Codex activity before showing Away and clearing Discord. 0 = never: show Idle while VS Code is open." },
+        "codexPresence.pollIntervalSec": { "type": "number", "default": 3, "description": "How often to re-read the Codex session files." },
+        "codexPresence.codexHome": { "type": "string", "default": "", "description": "Codex data folder. Empty = CODEX_HOME or ~/.codex." }
+      }
+    }
+  }
+}
